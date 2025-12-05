@@ -49,6 +49,23 @@ class _FoodClassifierHomeState extends State<FoodClassifierHome> {
   String _statusMessage = '';
   double _confidenceThreshold = 60.0; // Default confidence level
 
+  @override
+  void initState() {
+    super.initState();
+    // Wake up the server in the background when app starts
+    _wakeUpServer();
+  }
+
+  Future<void> _wakeUpServer() async {
+    try {
+      // Silent health check to wake up the Render server
+      await _classifierService.healthCheck();
+    } catch (e) {
+      // Silently fail - this is just a background optimization
+      debugPrint('Server wake-up call failed: $e');
+    }
+  }
+
   Future<void> _pickImages(ImageSource source) async {
     try {
       if (source == ImageSource.camera) {

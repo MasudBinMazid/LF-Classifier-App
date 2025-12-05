@@ -153,4 +153,17 @@ class FoodClassifierService {
 
     return results;
   }
+
+  /// Health check to wake up the server (Render free tier goes to sleep)
+  Future<bool> healthCheck() async {
+    try {
+      final healthUrl = ApiConfig.apiUrl.replaceAll('/predict', '/health');
+      final response = await http.get(Uri.parse(healthUrl)).timeout(
+        const Duration(seconds: 10),
+      );
+      return response.statusCode == 200;
+    } catch (e) {
+      return false;
+    }
+  }
 }
